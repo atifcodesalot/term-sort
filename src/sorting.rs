@@ -1,4 +1,4 @@
-use std::{cmp::min, os::linux::raw::stat, time::Duration};
+use std::{cmp::min, time::Duration};
 
 #[derive(Debug)]
 pub struct SortState {
@@ -22,7 +22,7 @@ fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
         }
         i += 1;
     }
-    return states;
+    states
 }
 
 fn bubble_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
@@ -42,7 +42,7 @@ fn bubble_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
         }
         n = new_n;
     }
-    return states;
+    states
 }
 
 fn selection_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
@@ -63,7 +63,7 @@ fn selection_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
             arr.swap(i, min_idx);
         }
     }
-    return states;
+    states
 }
 
 fn merge(arr1: &Vec<u16>, arr2: &Vec<u16>) -> Vec<u16> {
@@ -110,7 +110,7 @@ fn merge_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
         }
         divided = temp;
     }
-    return states;
+    states
 }
 
 fn quick_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
@@ -135,7 +135,7 @@ fn gnome_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
         });
     }
 
-    return states;
+    states
 }
 
 fn exchange_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
@@ -156,6 +156,34 @@ fn exchange_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     states
 }
 
+fn stooge_sort(
+    arr: &mut Vec<u16>,
+    start: usize,
+    end: usize,
+    mut states: Vec<SortState>,
+) -> Vec<SortState> {
+    let last = arr[end];
+    let first = arr[start];
+    if first > last {
+        arr.swap(start, end);
+        states.push(SortState {
+            curindex: Some(start),
+            curvec: arr.clone(),
+        });
+        states.push(SortState {
+            curindex: Some(end),
+            curvec: arr.clone(),
+        });
+    }
+    if end - start + 1 > 2 {
+        let t = f32::floor(((end - start + 1) as f32) / 3.0) as usize;
+        states = stooge_sort(arr, start, end - t, states);
+        states = stooge_sort(arr, start + t, end, states);
+        states = stooge_sort(arr, start, end - t, states);
+    }
+    states
+}
+
 pub enum SortAlgoType {
     Insert,
     Selection,
@@ -163,6 +191,7 @@ pub enum SortAlgoType {
     Merge,
     Gnome,
     Exchange,
+    Stooge,
 }
 
 impl SortAlgoType {
@@ -174,6 +203,7 @@ impl SortAlgoType {
             "merge" => Some(SortAlgoType::Merge),
             "gnome" => Some(SortAlgoType::Gnome),
             "exchange" => Some(SortAlgoType::Exchange),
+            "stooge" => Some(SortAlgoType::Stooge),
             _ => None,
         }
     }
@@ -192,6 +222,7 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Selection => selection_sort(arr),
             SortAlgoType::Gnome => gnome_sort(arr),
             SortAlgoType::Exchange => exchange_sort(arr),
+            SortAlgoType::Stooge => stooge_sort(arr, 0, arr.len() - 1, vec![]),
         }
     }
 }
