@@ -13,9 +13,7 @@ pub fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     while i < arrlen {
         let mut j = i;
         while j > 0 && arr[j - 1] > arr[j] {
-            let temp = arr[j];
-            arr[j] = arr[j - 1];
-            arr[j - 1] = temp;
+            arr.swap(j, j - 1);
             states.push(SortState {
                 curindex: Some(i),
                 curvec: arr.clone(),
@@ -128,9 +126,7 @@ pub fn gnome_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
         if i == 0 || arr[i] >= arr[i - 1] {
             i += 1;
         } else {
-            let temp = arr[i];
-            arr[i] = arr[i - 1];
-            arr[i - 1] = temp;
+            arr.swap(i, i - 1);
             i -= 1;
         }
         states.push(SortState {
@@ -148,9 +144,7 @@ pub fn exchange_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     for i in 0..arrlen - 1 {
         for j in i + 1..arrlen {
             if arr[i] > arr[j] {
-                let temp = arr[j];
-                arr[j] = arr[i];
-                arr[i] = temp;
+                arr.swap(i, j);
 
                 states.push(SortState {
                     curindex: Some(j),
