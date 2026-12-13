@@ -1,0 +1,189 @@
+use std::{cmp::min, os::linux::raw::stat, time::Duration};
+
+#[derive(Debug)]
+pub struct SortState {
+    pub curindex: Option<usize>,
+    pub curvec: Vec<u16>,
+}
+
+pub fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let mut i: usize = 1;
+    let arrlen = arr.len();
+    while i < arrlen {
+        let mut j = i;
+        while j > 0 && arr[j - 1] > arr[j] {
+            let temp = arr[j];
+            arr[j] = arr[j - 1];
+            arr[j - 1] = temp;
+            states.push(SortState {
+                curindex: Some(i),
+                curvec: arr.clone(),
+            });
+            j -= 1;
+        }
+        i += 1;
+    }
+    return states;
+}
+
+pub fn bubble_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let mut n = arr.len();
+    while n > 1 {
+        let mut new_n = 0;
+        for i in 1..n {
+            if arr[i - 1] > arr[i] {
+                arr.swap(i - 1, i);
+                new_n = i;
+            }
+            states.push(SortState {
+                curindex: Some(i),
+                curvec: arr.clone(),
+            });
+        }
+        n = new_n;
+    }
+    return states;
+}
+
+pub fn selection_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let len = arr.len();
+    for i in 0..len {
+        let mut min_idx = i;
+        for j in (i + 1)..len {
+            if arr[j] < arr[min_idx] {
+                min_idx = j;
+            }
+            states.push(SortState {
+                curindex: Some(j),
+                curvec: arr.clone(),
+            });
+        }
+        if min_idx != i {
+            arr.swap(i, min_idx);
+        }
+    }
+    return states;
+}
+
+fn merge(arr1: &Vec<u16>, arr2: &Vec<u16>) -> Vec<u16> {
+    let mut merged: Vec<u16> = vec![];
+    let (mut tr1, mut tr2) = (0, 0);
+    let (len1, len2) = (arr1.len(), arr2.len());
+    while tr1 != len1 || tr2 != len2 {
+        let left = if tr1 == len1 { u16::MAX } else { arr1[tr1] };
+        let right = if tr2 == len2 { u16::MAX } else { arr2[tr2] };
+        if left < right {
+            merged.push(left);
+            tr1 += 1;
+        } else {
+            merged.push(right);
+            tr2 += 1;
+        }
+    }
+    return merged;
+}
+
+pub fn merge_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let mut divided: Vec<Vec<u16>> = arr.iter().map(|x| vec![*x]).collect();
+    let arrlen = arr.len();
+    for j in 0..f32::ceil(f32::log2(arrlen as f32)) as u16 {
+        let mut temp: Vec<Vec<u16>> = vec![];
+        let templen = divided.len();
+        for i in (0..templen).step_by(2) {
+            if i + 1 == templen {
+                temp.push(divided[i].clone());
+                break;
+            }
+            let merged = merge(&divided[i], &divided[i + 1]);
+            temp.push(merged);
+            let mut curvec: Vec<u16> = temp.iter().flatten().map(|x| *x).collect();
+            let flat_divided = divided.iter().flatten().map(|x| *x).collect::<Vec<u16>>();
+            let remaining = flat_divided[curvec.len()..].to_vec();
+            curvec.extend(remaining);
+
+            states.push(SortState {
+                curindex: Some(usize::pow(2, j as u32) * i),
+                curvec: curvec,
+            });
+        }
+        divided = temp;
+    }
+    return states;
+}
+
+pub fn quick_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    todo!()
+}
+
+pub fn gnome_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let arrlen = arr.len();
+    let mut i: usize = 0;
+
+    while i < arrlen {
+        if i == 0 || arr[i] >= arr[i - 1] {
+            i += 1;
+        } else {
+            let temp = arr[i];
+            arr[i] = arr[i - 1];
+            arr[i - 1] = temp;
+            i -= 1;
+        }
+        states.push(SortState {
+            curindex: Some(i),
+            curvec: arr.clone(),
+        });
+    }
+
+    return states;
+}
+
+pub fn exchange_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let arrlen = arr.len();
+    for i in 0..arrlen - 1 {
+        for j in i + 1..arrlen {
+            if arr[i] > arr[j] {
+                let temp = arr[j];
+                arr[j] = arr[i];
+                arr[i] = temp;
+
+                states.push(SortState {
+                    curindex: Some(j),
+                    curvec: arr.clone(),
+                });
+            }
+        }
+    }
+    states
+}
+
+pub enum SortAlgoType {
+    Insert,
+    Selection,
+    Bubble,
+    Merge,
+    Gnome,
+    Exchange,
+}
+
+pub trait EmitSortStates {
+    fn emit(&self, arr: &mut Vec<u16>) -> Vec<SortState>;
+}
+
+impl EmitSortStates for SortAlgoType {
+    fn emit(&self, arr: &mut Vec<u16>) -> Vec<SortState> {
+        match self {
+            SortAlgoType::Insert => insert_sort(arr),
+            SortAlgoType::Merge => merge_sort(arr),
+            SortAlgoType::Bubble => bubble_sort(arr),
+            SortAlgoType::Selection => selection_sort(arr),
+            SortAlgoType::Gnome => gnome_sort(arr),
+            SortAlgoType::Exchange => exchange_sort(arr),
+        }
+    }
+}
