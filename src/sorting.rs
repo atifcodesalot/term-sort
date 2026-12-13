@@ -6,7 +6,7 @@ pub struct SortState {
     pub curvec: Vec<u16>,
 }
 
-pub fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let mut i: usize = 1;
     let arrlen = arr.len();
@@ -25,7 +25,7 @@ pub fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     return states;
 }
 
-pub fn bubble_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+fn bubble_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let mut n = arr.len();
     while n > 1 {
@@ -45,7 +45,7 @@ pub fn bubble_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     return states;
 }
 
-pub fn selection_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+fn selection_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let len = arr.len();
     for i in 0..len {
@@ -84,7 +84,7 @@ fn merge(arr1: &Vec<u16>, arr2: &Vec<u16>) -> Vec<u16> {
     return merged;
 }
 
-pub fn merge_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+fn merge_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let mut divided: Vec<Vec<u16>> = arr.iter().map(|x| vec![*x]).collect();
     let arrlen = arr.len();
@@ -113,11 +113,11 @@ pub fn merge_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     return states;
 }
 
-pub fn quick_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+fn quick_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     todo!()
 }
 
-pub fn gnome_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+fn gnome_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let arrlen = arr.len();
     let mut i: usize = 0;
@@ -138,7 +138,7 @@ pub fn gnome_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     return states;
 }
 
-pub fn exchange_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+fn exchange_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let arrlen = arr.len();
     for i in 0..arrlen - 1 {

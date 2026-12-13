@@ -21,7 +21,7 @@ fn try_visualize_sort(sort_name: &String, delay: Duration) -> io::Result<()> {
         Some(algo) => {
             renderer.visualize_sorting(algo, delay, 40)?;
         }
-        None => println!("{}", USAGE_STR),
+        None => println!("{} is not implemented yet or a valid sorting algorithm.", sort_name),
     }
     Ok(())
 }
