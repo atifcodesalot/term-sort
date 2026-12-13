@@ -165,6 +165,20 @@ pub enum SortAlgoType {
     Exchange,
 }
 
+impl SortAlgoType {
+    pub fn from_str(s: &str) -> Option<SortAlgoType> {
+        match s {
+            "insert" => Some(SortAlgoType::Insert),
+            "selection" => Some(SortAlgoType::Selection),
+            "bubble" => Some(SortAlgoType::Bubble),
+            "merge" => Some(SortAlgoType::Merge),
+            "gnome" => Some(SortAlgoType::Gnome),
+            "exchange" => Some(SortAlgoType::Exchange),
+            _ => None,
+        }
+    }
+}
+
 pub trait EmitSortStates {
     fn emit(&self, arr: &mut Vec<u16>) -> Vec<SortState>;
 }
