@@ -36,11 +36,15 @@ fn bubble_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
             if arr[i - 1] > arr[i] {
                 arr.swap(i - 1, i);
                 new_n = i;
+                states.push(SortState {
+                    curindex: Some(i),
+                    curvec: arr.clone(),
+                });
+                states.push(SortState {
+                    curindex: Some(i-1),
+                    curvec: arr.clone(),
+                });
             }
-            states.push(SortState {
-                curindex: Some(i),
-                curvec: arr.clone(),
-            });
         }
         n = new_n;
     }
@@ -276,6 +280,19 @@ impl SortAlgoType {
             "quick" => Some(SortAlgoType::Quick),
             "random" => Some(rand_choice(avail()).unwrap()),
             _ => Some(rand_choice(avail()).unwrap()),
+        }
+    }
+
+    pub fn name(&self) -> &str {
+        match self {
+            SortAlgoType::Insert => "Insert Sort",
+            SortAlgoType::Selection => "Selection Sort",
+            SortAlgoType::Bubble => "Bubble Sort",
+            SortAlgoType::Merge => "Merge Sort",
+            SortAlgoType::Quick => "Quick Sort",
+            SortAlgoType::Gnome => "Gnome Sort",
+            SortAlgoType::Exchange => "Exchange Sort",
+            SortAlgoType::Stooge => "Stooge Sort",
         }
     }
 }

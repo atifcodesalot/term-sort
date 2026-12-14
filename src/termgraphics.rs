@@ -86,6 +86,32 @@ impl TermRenderer {
         Ok(())
     }
 
+
+    pub fn visualize_sorting(&mut self, sort: SortAlgoType, dur: Duration) -> io::Result<()> {
+        self.clear()?;
+        self.hide_cursor()?;
+
+        let (w, h) = size()?;
+        self.mov_cursor(&[0, h]);
+        self.draw(&String::from(sort.name()))?;
+
+        let arr: &mut Vec<u16> = &mut vec![];
+        match get_shuffled(w / 2, h - 4) {
+            Ok(v) => *arr = v,
+            Err(e) => panic!(),
+        }
+        let states = sort.emit(arr);
+        for state in states {
+            
+            self.draw_sortstate(&state)?;
+            sleep(dur);
+        }
+
+        self.reset_term()?;
+
+        Ok(())
+    }
+
     pub fn draw_sortstate(&mut self, state: &SortState) -> io::Result<()> {
         let veclen = state.curvec.len();
         let redidx;
@@ -109,31 +135,6 @@ impl TermRenderer {
 
             self.draw_column(&pos, *h, &master_h)?
         }
-        Ok(())
-    }
-
-    pub fn visualize_sorting(&mut self, sort: SortAlgoType, dur: Duration) -> io::Result<()> {
-        self.clear()?;
-        self.hide_cursor()?;
-
-        let (w, h) = size()?;
-
-        self.mov_cursor(&[5, 5]);
-        self.draw(&String::from("Sort"))?;
-
-        let arr: &mut Vec<u16> = &mut vec![];
-        match get_shuffled(w / 2, h - 1) {
-            Ok(v) => *arr = v,
-            Err(e) => panic!(),
-        }
-        let states = sort.emit(arr);
-        for state in states {
-            self.draw_sortstate(&state)?;
-            sleep(dur);
-        }
-
-        self.reset_term()?;
-
         Ok(())
     }
 
