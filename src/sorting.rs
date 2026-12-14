@@ -1,4 +1,4 @@
-use std::{cmp::min, time::Duration};
+use std::{cmp::min, thread::sleep, time::Duration};
 
 #[derive(Debug)]
 pub struct SortState {
@@ -66,7 +66,7 @@ fn selection_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     states
 }
 
-fn merge(arr1: &Vec<u16>, arr2: &Vec<u16>) -> Vec<u16> {
+fn merge(arr1: &Vec<u16>, arr2: &Vec<u16>, states: &mut Vec<SortState>) -> Vec<u16> {
     let mut merged: Vec<u16> = vec![];
     let (mut tr1, mut tr2) = (0, 0);
     let (len1, len2) = (arr1.len(), arr2.len());
@@ -96,27 +96,70 @@ fn merge_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
                 temp.push(divided[i].clone());
                 break;
             }
-            let merged = merge(&divided[i], &divided[i + 1]);
+            let merged = merge(&divided[i], &divided[i + 1], &mut states);
             temp.push(merged);
             let mut curvec: Vec<u16> = temp.iter().flatten().map(|x| *x).collect();
             let flat_divided = divided.iter().flatten().map(|x| *x).collect::<Vec<u16>>();
             let remaining = flat_divided[curvec.len()..].to_vec();
             curvec.extend(remaining);
 
-            states.push(SortState {
-                curindex: Some(usize::pow(2, j as u32) * i),
-                curvec: curvec,
-            });
+            let step = usize::pow(2, j as u32);
+            for ii in 0..step {
+                states.push(SortState {
+                    curindex: Some(step * i + ii),
+                    curvec: curvec.clone(),
+                });
+            }
         }
         divided = temp;
     }
     states
 }
 
-fn quick_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
-    todo!()
+fn partition(arr: &mut Vec<u16>, lp: usize, rp: usize, states: &mut Vec<SortState>) -> usize {
+    let pivot = arr[rp];
+    let mut i = lp; // boundary for elements <= pivot
+
+    for j in lp..rp {
+        if arr[j] <= pivot {
+            arr.swap(i, j);
+            states.push(SortState {
+                curindex: Some(i),
+                curvec: arr.clone(),
+            });
+            states.push(SortState {
+                curindex: Some(j),
+                curvec: arr.clone(),
+            });
+            i += 1;
+        }
+    }
+
+    // Place pivot in its final sorted position
+    arr.swap(i, rp);
+    states.push(SortState {
+        curindex: Some(i),
+        curvec: arr.clone(),
+    });
+
+    i
 }
 
+fn quick_sort(arr: &mut Vec<u16>, lp: usize, rp: usize) -> Vec<SortState> {
+    let mut states = vec![];
+    if lp >= rp {
+        return states;
+    }
+
+    let sp = partition(arr, lp, rp, &mut states);
+
+    if sp > 0 {
+        states.extend(quick_sort(arr, lp, sp - 1));
+    }
+    states.extend(quick_sort(arr, sp + 1, rp));
+
+    states
+}
 fn gnome_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let arrlen = arr.len();
@@ -189,6 +232,7 @@ pub enum SortAlgoType {
     Selection,
     Bubble,
     Merge,
+    Quick,
     Gnome,
     Exchange,
     Stooge,
@@ -204,6 +248,7 @@ impl SortAlgoType {
             "gnome" => Some(SortAlgoType::Gnome),
             "exchange" => Some(SortAlgoType::Exchange),
             "stooge" => Some(SortAlgoType::Stooge),
+            "quick" => Some(SortAlgoType::Quick),
             _ => None,
         }
     }
@@ -223,6 +268,7 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Gnome => gnome_sort(arr),
             SortAlgoType::Exchange => exchange_sort(arr),
             SortAlgoType::Stooge => stooge_sort(arr, 0, arr.len() - 1, vec![]),
+            SortAlgoType::Quick => quick_sort(arr, 0, arr.len() - 1),
         }
     }
 }

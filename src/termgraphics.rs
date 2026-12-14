@@ -102,9 +102,9 @@ impl TermRenderer {
             let h = state.curvec.get(i).unwrap();
             let pos: [u16; 2] = [i as u16 * 2, master_h];
             if redidx == i {
-                self.set_fg(Color::Yellow);
+                self.set_fg(Color::Red);
             } else {
-                self.set_fg(Color::DarkYellow);
+                self.set_fg(Color::DarkGreen);
             }
 
             self.draw_column(&pos, *h, &master_h)?
@@ -112,18 +112,17 @@ impl TermRenderer {
         Ok(())
     }
 
-    pub fn visualize_sorting(
-        &mut self,
-        sort: SortAlgoType,
-        dur: Duration,
-    ) -> io::Result<()> {
+    pub fn visualize_sorting(&mut self, sort: SortAlgoType, dur: Duration) -> io::Result<()> {
         self.clear()?;
         self.hide_cursor()?;
 
         let (w, h) = size()?;
 
+        self.mov_cursor(&[5, 5]);
+        self.draw(&String::from("Sort"))?;
+
         let arr: &mut Vec<u16> = &mut vec![];
-        match get_shuffled(w / 2, h-1) {
+        match get_shuffled(w / 2, h - 1) {
             Ok(v) => *arr = v,
             Err(e) => panic!(),
         }
