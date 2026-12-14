@@ -1,5 +1,7 @@
 use std::{cmp::min, thread::sleep, time::Duration};
 
+use crate::random::rand_choice;
+
 #[derive(Debug)]
 pub struct SortState {
     pub curindex: Option<usize>,
@@ -61,6 +63,10 @@ fn selection_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
         }
         if min_idx != i {
             arr.swap(i, min_idx);
+            states.push(SortState {
+                curindex: Some(min_idx),
+                curvec: arr.clone(),
+            });
         }
     }
     states
@@ -190,6 +196,11 @@ fn exchange_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
                 arr.swap(i, j);
 
                 states.push(SortState {
+                    curindex: Some(i),
+                    curvec: arr.clone(),
+                });
+
+                states.push(SortState {
                     curindex: Some(j),
                     curvec: arr.clone(),
                 });
@@ -227,6 +238,7 @@ fn stooge_sort(
     states
 }
 
+#[derive(Copy, Clone)]
 pub enum SortAlgoType {
     Insert,
     Selection,
@@ -236,6 +248,19 @@ pub enum SortAlgoType {
     Gnome,
     Exchange,
     Stooge,
+}
+
+pub fn avail() -> Vec<SortAlgoType> {
+    vec![
+        SortAlgoType::Insert,
+        SortAlgoType::Selection,
+        SortAlgoType::Bubble,
+        SortAlgoType::Merge,
+        SortAlgoType::Quick,
+        SortAlgoType::Gnome,
+        SortAlgoType::Exchange,
+        SortAlgoType::Stooge,
+    ]
 }
 
 impl SortAlgoType {
@@ -249,7 +274,8 @@ impl SortAlgoType {
             "exchange" => Some(SortAlgoType::Exchange),
             "stooge" => Some(SortAlgoType::Stooge),
             "quick" => Some(SortAlgoType::Quick),
-            _ => None,
+            "random" => Some(rand_choice(avail()).unwrap()),
+            _ => Some(rand_choice(avail()).unwrap()),
         }
     }
 }
