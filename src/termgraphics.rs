@@ -116,13 +116,14 @@ impl TermRenderer {
         &mut self,
         sort: SortAlgoType,
         dur: Duration,
-        size: u16,
     ) -> io::Result<()> {
         self.clear()?;
         self.hide_cursor()?;
 
+        let (w, h) = size()?;
+
         let arr: &mut Vec<u16> = &mut vec![];
-        match get_shuffled(size) {
+        match get_shuffled(w / 2, h-1) {
             Ok(v) => *arr = v,
             Err(e) => panic!(),
         }

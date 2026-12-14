@@ -19,7 +19,7 @@ fn try_visualize_sort(sort_name: &String, delay: Duration) -> io::Result<()> {
     let mut renderer = TermRenderer::new();
     match SortAlgoType::from_str(sort_name) {
         Some(algo) => {
-            renderer.visualize_sorting(algo, delay, 40)?;
+            renderer.visualize_sorting(algo, delay)?;
         }
         None => println!(
             "{} is not implemented yet or a valid sorting algorithm.",
