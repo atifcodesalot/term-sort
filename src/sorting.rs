@@ -8,6 +8,15 @@ pub struct SortState {
     pub curvec: Vec<u16>,
 }
 
+impl SortState {
+    fn emit_idx(idx: usize, curvec: &Vec<u16>, states: &mut Vec<SortState>) {
+        states.push(SortState {
+            curindex: Some(idx),
+            curvec: curvec.clone(),
+        });
+    }
+}
+
 fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let mut i: usize = 1;
@@ -16,10 +25,7 @@ fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
         let mut j = i;
         while j > 0 && arr[j - 1] > arr[j] {
             arr.swap(j, j - 1);
-            states.push(SortState {
-                curindex: Some(i),
-                curvec: arr.clone(),
-            });
+            SortState::emit_idx(i, arr, &mut states);
             j -= 1;
         }
         i += 1;
@@ -36,14 +42,8 @@ fn bubble_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
             if arr[i - 1] > arr[i] {
                 arr.swap(i - 1, i);
                 new_n = i;
-                states.push(SortState {
-                    curindex: Some(i),
-                    curvec: arr.clone(),
-                });
-                states.push(SortState {
-                    curindex: Some(i-1),
-                    curvec: arr.clone(),
-                });
+                SortState::emit_idx(i, arr, &mut states);
+                SortState::emit_idx(i-1, arr, &mut states);
             }
         }
         n = new_n;
@@ -60,17 +60,11 @@ fn selection_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
             if arr[j] < arr[min_idx] {
                 min_idx = j;
             }
-            states.push(SortState {
-                curindex: Some(j),
-                curvec: arr.clone(),
-            });
+            SortState::emit_idx(j, arr, &mut states);
         }
         if min_idx != i {
             arr.swap(i, min_idx);
-            states.push(SortState {
-                curindex: Some(min_idx),
-                curvec: arr.clone(),
-            });
+            SortState::emit_idx(min_idx, arr, &mut states);
         }
     }
     states
@@ -115,10 +109,7 @@ fn merge_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
 
             let step = usize::pow(2, j as u32);
             for ii in 0..step {
-                states.push(SortState {
-                    curindex: Some(step * i + ii),
-                    curvec: curvec.clone(),
-                });
+                SortState::emit_idx(step*i + ii, &curvec, &mut states);
             }
         }
         divided = temp;
@@ -133,24 +124,15 @@ fn partition(arr: &mut Vec<u16>, lp: usize, rp: usize, states: &mut Vec<SortStat
     for j in lp..rp {
         if arr[j] <= pivot {
             arr.swap(i, j);
-            states.push(SortState {
-                curindex: Some(i),
-                curvec: arr.clone(),
-            });
-            states.push(SortState {
-                curindex: Some(j),
-                curvec: arr.clone(),
-            });
+            SortState::emit_idx(i, arr, states);
+            SortState::emit_idx(j, arr, states);
             i += 1;
         }
     }
 
     // Place pivot in its final sorted position
     arr.swap(i, rp);
-    states.push(SortState {
-        curindex: Some(i),
-        curvec: arr.clone(),
-    });
+    SortState::emit_idx(i, arr, states);
 
     i
 }
@@ -182,10 +164,7 @@ fn gnome_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
             arr.swap(i, i - 1);
             i -= 1;
         }
-        states.push(SortState {
-            curindex: Some(i),
-            curvec: arr.clone(),
-        });
+        SortState::emit_idx(i, arr, &mut states);
     }
 
     states
@@ -199,15 +178,8 @@ fn exchange_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
             if arr[i] > arr[j] {
                 arr.swap(i, j);
 
-                states.push(SortState {
-                    curindex: Some(i),
-                    curvec: arr.clone(),
-                });
-
-                states.push(SortState {
-                    curindex: Some(j),
-                    curvec: arr.clone(),
-                });
+                SortState::emit_idx(i, arr, &mut states);
+                SortState::emit_idx(j, arr, &mut states);
             }
         }
     }
@@ -224,14 +196,8 @@ fn stooge_sort(
     let first = arr[start];
     if first > last {
         arr.swap(start, end);
-        states.push(SortState {
-            curindex: Some(start),
-            curvec: arr.clone(),
-        });
-        states.push(SortState {
-            curindex: Some(end),
-            curvec: arr.clone(),
-        });
+        SortState::emit_idx(start, arr, &mut states);
+        SortState::emit_idx(end, arr, &mut states);
     }
     if end - start + 1 > 2 {
         let t = f32::floor(((end - start + 1) as f32) / 3.0) as usize;

@@ -20,7 +20,7 @@ use crate::sorting::SortAlgoType;
 use crate::sorting::{EmitSortStates, SortState};
 
 pub struct TermRenderer {
-    outbuff: io::Stdout,
+    outbuff: BufWriter<io::Stdout>,
     cursor: [u16; 2],
     bg: Color,
     fg: Color,
@@ -29,7 +29,7 @@ pub struct TermRenderer {
 impl TermRenderer {
     pub fn new() -> Self {
         TermRenderer {
-            outbuff: stdout(),
+            outbuff: BufWriter::with_capacity(128 * 1024, stdout()),
             cursor: [0, 0],
             bg: Color::Reset,
             fg: Color::Blue,
@@ -65,7 +65,7 @@ impl TermRenderer {
         height: u16,
         master_height: &u16,
     ) -> io::Result<()> {
-        let square = &String::from("#");
+        let square = &String::from("☐");
         self.mov_cursor(bottom);
 
         let [x, y] = *bottom;
@@ -82,7 +82,6 @@ impl TermRenderer {
         }
         self.mov_cursor(&[x, y - height]);
         self.draw(&String::from(height.to_string()))?;
-        self.outbuff.flush()?;
         Ok(())
     }
 
@@ -102,8 +101,8 @@ impl TermRenderer {
         }
         let states = sort.emit(arr);
         for state in states {
-            
             self.draw_sortstate(&state)?;
+            self.outbuff.flush()?;
             sleep(dur);
         }
 
@@ -133,7 +132,7 @@ impl TermRenderer {
                 self.set_fg(Color::DarkGreen);
             }
 
-            self.draw_column(&pos, *h, &master_h)?
+            self.draw_column(&pos, *h, &master_h)?;
         }
         Ok(())
     }
