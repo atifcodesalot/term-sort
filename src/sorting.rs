@@ -8,6 +8,28 @@ pub struct SortState {
     pub curvec: Vec<u16>,
 }
 
+macro_rules! sort_enum {
+    (pub enum $name:ident {
+        $($variant:ident),*,
+    }) => {
+        #[derive(Clone, Copy)]
+        pub enum $name {
+            $($variant),*
+        }
+
+        impl $name {
+            pub fn name(&self) -> &'static str {
+                match self {
+                    $($name::$variant => concat!(stringify!($variant), "Sort")),*
+                }
+            }
+            pub fn all() -> Vec<$name> {
+                vec![$($name::$variant),*]
+            }
+        }
+    };
+}
+
 impl SortState {
     fn emit_idx(idx: usize, curvec: &Vec<u16>, states: &mut Vec<SortState>) {
         states.push(SortState {
@@ -43,10 +65,41 @@ fn bubble_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
                 arr.swap(i - 1, i);
                 new_n = i;
                 SortState::emit_idx(i, arr, &mut states);
-                SortState::emit_idx(i-1, arr, &mut states);
+                SortState::emit_idx(i - 1, arr, &mut states);
             }
         }
         n = new_n;
+    }
+    states
+}
+
+fn cocktail_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let arrlen = arr.len();
+    let mut l = 1;
+    let mut r = arrlen;
+    while l != r {
+        let mut new_r = l;
+        for i in l..r {
+            if arr[i - 1] > arr[i] {
+                arr.swap(i - 1, i);
+                new_r = i;
+                SortState::emit_idx(i, arr, &mut states);
+            }
+        }
+        r = new_r;
+        let mut new_l = r;
+        for i in (l..r).rev() {
+            if arr[i - 1] > arr[i] {
+                arr.swap(i - 1, i);
+                new_l = i;
+                SortState::emit_idx(i, arr, &mut states);
+            }
+        }
+        l = new_l;
+        // dbg!(nf);
+        // dbg!(nb);
+        // sleep(Duration::from_millis(1000));
     }
     states
 }
@@ -109,7 +162,7 @@ fn merge_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
 
             let step = usize::pow(2, j as u32);
             for ii in 0..step {
-                SortState::emit_idx(step*i + ii, &curvec, &mut states);
+                SortState::emit_idx(step * i + ii, &curvec, &mut states);
             }
         }
         divided = temp;
@@ -133,7 +186,6 @@ fn partition(arr: &mut Vec<u16>, lp: usize, rp: usize, states: &mut Vec<SortStat
     // Place pivot in its final sorted position
     arr.swap(i, rp);
     SortState::emit_idx(i, arr, states);
-
     i
 }
 
@@ -208,30 +260,19 @@ fn stooge_sort(
     states
 }
 
-#[derive(Copy, Clone)]
-pub enum SortAlgoType {
-    Insert,
-    Selection,
-    Bubble,
-    Merge,
-    Quick,
-    Gnome,
-    Exchange,
-    Stooge,
-}
-
-pub fn avail() -> Vec<SortAlgoType> {
-    vec![
-        SortAlgoType::Insert,
-        SortAlgoType::Selection,
-        SortAlgoType::Bubble,
-        SortAlgoType::Merge,
-        SortAlgoType::Quick,
-        SortAlgoType::Gnome,
-        SortAlgoType::Exchange,
-        SortAlgoType::Stooge,
-    ]
-}
+sort_enum!(
+    pub enum SortAlgoType {
+        Insert,
+        Selection,
+        Bubble,
+        Merge,
+        Quick,
+        Gnome,
+        Exchange,
+        Stooge,
+        Cocktail,
+    }
+);
 
 impl SortAlgoType {
     pub fn from_str(s: &str) -> Option<SortAlgoType> {
@@ -244,21 +285,10 @@ impl SortAlgoType {
             "exchange" => Some(SortAlgoType::Exchange),
             "stooge" => Some(SortAlgoType::Stooge),
             "quick" => Some(SortAlgoType::Quick),
-            "random" => Some(rand_choice(avail()).unwrap()),
-            _ => Some(rand_choice(avail()).unwrap()),
-        }
-    }
-
-    pub fn name(&self) -> &str {
-        match self {
-            SortAlgoType::Insert => "Insert Sort",
-            SortAlgoType::Selection => "Selection Sort",
-            SortAlgoType::Bubble => "Bubble Sort",
-            SortAlgoType::Merge => "Merge Sort",
-            SortAlgoType::Quick => "Quick Sort",
-            SortAlgoType::Gnome => "Gnome Sort",
-            SortAlgoType::Exchange => "Exchange Sort",
-            SortAlgoType::Stooge => "Stooge Sort",
+            "cocktail" => Some(SortAlgoType::Cocktail),
+            "cocktailshaker" => Some(SortAlgoType::Cocktail),
+            "random" => Some(rand_choice(SortAlgoType::all()).unwrap()),
+            _ => Some(rand_choice(SortAlgoType::all()).unwrap()),
         }
     }
 }
@@ -278,6 +308,7 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Exchange => exchange_sort(arr),
             SortAlgoType::Stooge => stooge_sort(arr, 0, arr.len() - 1, vec![]),
             SortAlgoType::Quick => quick_sort(arr, 0, arr.len() - 1),
+            SortAlgoType::Cocktail => cocktail_sort(arr),
         }
     }
 }

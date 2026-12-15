@@ -65,7 +65,7 @@ impl TermRenderer {
         height: u16,
         master_height: &u16,
     ) -> io::Result<()> {
-        let square = &String::from("☐");
+        let square = &String::from("*");
         self.mov_cursor(bottom);
 
         let [x, y] = *bottom;
