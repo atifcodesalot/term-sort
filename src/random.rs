@@ -1,7 +1,6 @@
 use std::cmp::min;
-use std::collections::HashSet;
 use std::fmt::Error;
-use std::time::{SystemTime, SystemTimeError, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 // generics was not used on intention to limit the usage of this crate
 // to this crate only

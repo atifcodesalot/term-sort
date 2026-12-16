@@ -7,12 +7,9 @@ use crossterm::{
 };
 
 use std::{
-    cmp::min,
-    fmt::Error,
     io::{self, stdout, BufWriter, Write},
     thread::sleep,
     time::Duration,
-    todo,
 };
 
 use crate::{random::get_shuffled, sorting::SortAlgoType::Stalin};

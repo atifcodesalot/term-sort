@@ -1,12 +1,10 @@
 #![allow(dead_code)]
 #![allow(unused_variables)]
-#![allow(unused_imports)]
 
 mod random;
 mod sorting;
 mod termgraphics;
 
-use std::thread::sleep;
 use std::time::Duration;
 use std::{env, io, println, todo};
 
@@ -29,6 +27,7 @@ fn try_visualize_sort(sort_name: &String, delay: Duration) -> io::Result<()> {
     Ok(())
 }
 
+#[allow(unused_mut)]
 fn main() -> io::Result<()> {
     let args: Vec<String> = env::args().collect();
     let mut delay = Duration::from_millis(10);
