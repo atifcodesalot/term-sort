@@ -85,7 +85,6 @@ impl TermRenderer {
         Ok(())
     }
 
-
     pub fn visualize_sorting(&mut self, sort: SortAlgoType, dur: Duration) -> io::Result<()> {
         self.clear()?;
         self.hide_cursor()?;

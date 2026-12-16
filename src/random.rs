@@ -39,14 +39,11 @@ pub fn get_shuffled(unt: u16, maxval: u16) -> Result<Vec<u16>, Error> {
     Ok(shuffled)
 }
 
-
 pub fn rand_choice<T: Copy>(arr: Vec<T>) -> Result<T, Error> {
     let randi = randint(&0, &(arr.len() as u16))? as usize;
     let elemopt = arr.get(randi);
     match elemopt {
-        Some(elem) => {
-            Ok(*elem)
-        }
+        Some(elem) => Ok(*elem),
         None => Err(Error),
     }
 }
