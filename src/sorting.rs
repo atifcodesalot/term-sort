@@ -136,7 +136,7 @@ fn selection_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     states
 }
 
-fn merge(arr1: &Vec<u16>, arr2: &Vec<u16>, states: &mut Vec<SortState>) -> Vec<u16> {
+fn merge(arr1: &Vec<u16>, arr2: &Vec<u16>) -> Vec<u16> {
     let mut merged: Vec<u16> = vec![];
     let (mut tr1, mut tr2) = (0, 0);
     let (len1, len2) = (arr1.len(), arr2.len());
@@ -166,7 +166,7 @@ fn merge_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
                 temp.push(divided[i].clone());
                 break;
             }
-            let merged = merge(&divided[i], &divided[i + 1], &mut states);
+            let merged = merge(&divided[i], &divided[i + 1]);
             temp.push(merged);
             let mut curvec: Vec<u16> = flatten!(temp);
             let flat_divided: Vec<u16> = flatten!(divided);

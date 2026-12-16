@@ -39,7 +39,7 @@ fn main() -> io::Result<()> {
             }
             try_visualize_sort(&sort_name.to_lowercase(), delay)?;
         }
-        None => println!("{}", USAGE_STR),
+        None => {try_visualize_sort(&String::from("random"), delay)?;}
     }
     Ok(())
 }

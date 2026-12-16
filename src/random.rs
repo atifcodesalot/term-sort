@@ -11,7 +11,7 @@ pub fn randint(start: &u16, end: &u16) -> Result<u16, Error> {
     }
     let res = SystemTime::now().duration_since(UNIX_EPOCH);
     match res {
-        Err(e) => Err(Error),
+        Err(_) => Err(Error),
         Ok(now) => Ok(now.as_millis() as u16 % (end - start) + start),
     }
 }
@@ -30,8 +30,7 @@ pub fn rand_pop(arr: &mut Vec<u16>) -> Result<u16, Error> {
 pub fn get_shuffled(unt: u16, maxval: u16) -> Result<Vec<u16>, Error> {
     let mut range: Vec<u16> = (1..unt + 1).collect();
     let mut shuffled: Vec<u16> = Vec::new();
-    for i in 1..unt + 1 {
-        let ri = randint(&0, &unt)? as usize;
+    for _ in 1..unt + 1 {
         let chosen = rand_pop(&mut range)?;
         shuffled.push(min(maxval, chosen));
     }
