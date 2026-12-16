@@ -15,21 +15,21 @@ use std::{
     todo,
 };
 
-use crate::random::get_shuffled;
+use crate::{random::get_shuffled, sorting::SortAlgoType::Stalin};
 use crate::sorting::SortAlgoType;
 use crate::sorting::{EmitSortStates, SortState};
 
-pub struct TermRenderer {
+pub struct SortRenderer {
     outbuff: BufWriter<io::Stdout>,
     cursor: [u16; 2],
     bg: Color,
     fg: Color,
 }
 
-impl TermRenderer {
+impl SortRenderer {
     pub fn new() -> Self {
-        TermRenderer {
-            outbuff: BufWriter::with_capacity(128 * 1024, stdout()),
+        SortRenderer {
+            outbuff: BufWriter::with_capacity(1024 * 1024, stdout()),
             cursor: [0, 0],
             bg: Color::Reset,
             fg: Color::Blue,
@@ -100,6 +100,11 @@ impl TermRenderer {
         }
         let states = sort.emit(arr);
         for state in states {
+            if matches!(sort, Stalin) {
+                self.clear()?;
+                self.mov_cursor(&[0, h]);
+                self.draw(&String::from("StalinSort"))?;
+            }
             self.draw_sortstate(&state)?;
             self.outbuff.flush()?;
             sleep(dur);
