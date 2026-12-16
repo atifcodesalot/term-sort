@@ -54,7 +54,8 @@ fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
         let mut j = i;
         while j > 0 && arr[j - 1] > arr[j] {
             arr.swap(j, j - 1);
-            SortState::emit_idx(i, arr, &mut states);
+            SortState::emit_idx(j, arr, &mut states);
+            SortState::emit_idx(j - 1, arr, &mut states);
             j -= 1;
         }
         i += 1;
@@ -301,26 +302,38 @@ fn radix_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     todo!()
 }
 
-
 fn shell_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
-    let mut i: usize = 1;
     let arrlen = arr.len();
-    while i < arrlen {
-        let mut j = i;
-        while j > 0 && arr[j - 1] > arr[j] {
-            arr.swap(j, j - 1);
-            SortState::emit_idx(i, arr, &mut states);
-            j -= 1;
+    let mut gap = arrlen / 2;
+
+    while gap != 0 {
+        let mut i = 0;
+        while i + gap != arrlen {
+            SortState::emit_idx(i, &arr, &mut states);
+            SortState::emit_idx(i + gap, &arr, &mut states);
+            if arr[i] > arr[i + gap] {
+                arr.swap(i, i + gap);
+                let mut j = i;
+                while j > 0 && arr[j - 1] > arr[j] {
+                    arr.swap(j, j - 1);
+                    SortState::emit_idx(j, arr, &mut states);
+                    SortState::emit_idx(j - 1, arr, &mut states);
+                    j -= 1;
+                }
+            }
+            i += 1;
         }
-        i += 1;
+        gap /= 2;
     }
+
     states
 }
 
 sort_enum!(
     pub enum SortAlgoType {
         Insert,
+        Shell,
         Selection,
         Bubble,
         Merge,
@@ -338,6 +351,7 @@ impl SortAlgoType {
         match s {
             "insert" => Some(SortAlgoType::Insert),
             "selection" => Some(SortAlgoType::Selection),
+            "shell" => Some(SortAlgoType::Shell),
             "bubble" => Some(SortAlgoType::Bubble),
             "merge" => Some(SortAlgoType::Merge),
             "gnome" => Some(SortAlgoType::Gnome),
@@ -369,7 +383,8 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Stooge => stooge_sort(arr, 0, arr.len() - 1, vec![]),
             SortAlgoType::Quick => quick_sort(arr, 0, arr.len() - 1),
             SortAlgoType::Cocktail => cocktail_sort(arr),
-            SortAlgoType::Count => count_sort(arr)
+            SortAlgoType::Count => count_sort(arr),
+            SortAlgoType::Shell => shell_sort(arr),
         }
     }
 }
