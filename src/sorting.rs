@@ -37,6 +37,13 @@ impl SortState {
             curvec: curvec.clone(),
         });
     }
+
+    fn emit_bland(curvec: &Vec<u16>, states: &mut Vec<SortState>) {
+        states.push(SortState {
+            curindex: None,
+            curvec: curvec.clone(),
+        });
+    }
 }
 
 fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
@@ -260,6 +267,57 @@ fn stooge_sort(
     states
 }
 
+fn count_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states: Vec<SortState> = vec![];
+
+    let max_val = *arr.iter().max().unwrap() as usize;
+    let arr_range = max_val + 1;
+    let mut cnt_arr = vec![0usize; arr_range];
+    let arrlen = arr.len();
+
+    for &num in arr.iter() {
+        cnt_arr[num as usize] += 1;
+    }
+    for i in 1..cnt_arr.len() {
+        SortState::emit_idx(i, arr, &mut states);
+        cnt_arr[i] += cnt_arr[i - 1];
+    }
+
+    let mut finarr = vec![0u16; arrlen];
+    SortState::emit_bland(arr, &mut states);
+    for i in (0..arrlen).rev() {
+        let num = arr[i];
+        let idx = num as usize;
+        cnt_arr[idx] -= 1;
+        let spos = cnt_arr[idx];
+        finarr[spos] = num;
+        SortState::emit_idx(spos, &finarr, &mut states);
+    }
+
+    states
+}
+
+fn radix_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    todo!()
+}
+
+
+fn shell_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let mut i: usize = 1;
+    let arrlen = arr.len();
+    while i < arrlen {
+        let mut j = i;
+        while j > 0 && arr[j - 1] > arr[j] {
+            arr.swap(j, j - 1);
+            SortState::emit_idx(i, arr, &mut states);
+            j -= 1;
+        }
+        i += 1;
+    }
+    states
+}
+
 sort_enum!(
     pub enum SortAlgoType {
         Insert,
@@ -267,6 +325,7 @@ sort_enum!(
         Bubble,
         Merge,
         Quick,
+        Count,
         Gnome,
         Exchange,
         Stooge,
@@ -285,6 +344,7 @@ impl SortAlgoType {
             "exchange" => Some(SortAlgoType::Exchange),
             "stooge" => Some(SortAlgoType::Stooge),
             "quick" => Some(SortAlgoType::Quick),
+            "count" => Some(SortAlgoType::Count),
             "cocktail" => Some(SortAlgoType::Cocktail),
             "cocktailshaker" => Some(SortAlgoType::Cocktail),
             "random" => Some(rand_choice(SortAlgoType::all()).unwrap()),
@@ -309,6 +369,7 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Stooge => stooge_sort(arr, 0, arr.len() - 1, vec![]),
             SortAlgoType::Quick => quick_sort(arr, 0, arr.len() - 1),
             SortAlgoType::Cocktail => cocktail_sort(arr),
+            SortAlgoType::Count => count_sort(arr)
         }
     }
 }
