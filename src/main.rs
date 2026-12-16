@@ -11,12 +11,12 @@ use std::time::Duration;
 use std::{env, io, println, todo};
 
 use crate::sorting::SortAlgoType;
-use crate::termgraphics::TermRenderer;
+use crate::termgraphics::SortRenderer;
 
 const USAGE_STR: &str = "Usage: term-sort [sort-algo] [delay in ms]";
 
 fn try_visualize_sort(sort_name: &String, delay: Duration) -> io::Result<()> {
-    let mut renderer = TermRenderer::new();
+    let mut renderer = SortRenderer::new();
     match SortAlgoType::from_str(sort_name) {
         Some(algo) => {
             renderer.visualize_sorting(algo, delay)?;
@@ -31,7 +31,7 @@ fn try_visualize_sort(sort_name: &String, delay: Duration) -> io::Result<()> {
 
 fn main() -> io::Result<()> {
     let args: Vec<String> = env::args().collect();
-    let mut delay = Duration::from_millis(15);
+    let mut delay = Duration::from_millis(10);
     match args.get(1) {
         Some(sort_name) => {
             match args.get(2) {

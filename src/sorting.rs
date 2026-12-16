@@ -307,14 +307,27 @@ fn radix_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     todo!()
 }
 
-fn insert_sort_portion(arr: &mut Vec<u16>, st: usize, end: usize) -> Vec<SortState> {
-    todo!()
-}
+fn stalin_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let mut max: u16 = arr[0];
+    let mut i: usize = 1;
 
+    while i < arr.len() {
+        if arr[i] < max {
+            arr.remove(i);
+            SortState::emit_idx(i, arr, &mut states);
+        } else {
+            max = arr[i];
+            i += 1;
+        }
+    }
+
+    states
+}
 fn bucket_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let arrlen = arr.len();
-    let buckets= randint(&(3 as u16), &(10 as u16)).unwrap() as usize;
+    let buckets = randint(&(3 as u16), &(10 as u16)).unwrap() as usize;
     let mut bucketarr: Vec<Vec<u16>> = vec![vec![]; buckets];
 
     let arrmax = *arr.iter().max().unwrap() as usize;
@@ -337,11 +350,7 @@ fn bucket_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut bst = 0;
     for i in 0..buckets {
         let blen = bucketarr[i].len();
-        states.extend(insert_sort(
-            arr,
-            bst,
-            bst+blen,
-        ));
+        states.extend(insert_sort(arr, bst, bst + blen));
         bst += blen;
         SortState::emit_idx(i * buckets, arr, &mut states);
     }
@@ -389,6 +398,7 @@ sort_enum!(
         Exchange,
         Stooge,
         Cocktail,
+        Stalin,
     }
 );
 
@@ -408,6 +418,7 @@ impl SortAlgoType {
             "cocktail" => Some(SortAlgoType::Cocktail),
             "cocktailshaker" => Some(SortAlgoType::Cocktail),
             "bucket" => Some(SortAlgoType::Bucket),
+            "stalin" => Some(SortAlgoType::Stalin),
             "random" => Some(rand_choice(SortAlgoType::all()).unwrap()),
             _ => Some(rand_choice(SortAlgoType::all()).unwrap()),
         }
@@ -433,6 +444,7 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Count => count_sort(arr),
             SortAlgoType::Shell => shell_sort(arr),
             SortAlgoType::Bucket => bucket_sort(arr),
+            SortAlgoType::Stalin => stalin_sort(arr),
         }
     }
 }
