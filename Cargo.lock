@@ -134,7 +134,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rusty-sound_visualizer"
+name = "rusty-sound-visualizer"
 version = "0.1.0"
 dependencies = [
  "crossterm",
