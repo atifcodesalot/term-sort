@@ -1,7 +1,6 @@
 use std::{cmp::min, thread::sleep, time::Duration};
 
-use crate::random::rand_choice;
-
+use crate::random::{rand_choice, randint};
 
 macro_rules! flatten {
     ($vec: ident) => {
@@ -53,10 +52,10 @@ impl SortState {
     }
 }
 
-fn insert_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+fn insert_sort(arr: &mut Vec<u16>, st: usize, end: usize) -> Vec<SortState> {
     let mut states = vec![];
-    let mut i: usize = 1;
-    let arrlen = arr.len();
+    let mut i: usize = st + 1;
+    let arrlen = end;
     while i < arrlen {
         let mut j = i;
         while j > 0 && arr[j - 1] > arr[j] {
@@ -308,10 +307,15 @@ fn radix_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     todo!()
 }
 
+fn insert_sort_portion(arr: &mut Vec<u16>, st: usize, end: usize) -> Vec<SortState> {
+    todo!()
+}
+
 fn bucket_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let arrlen = arr.len();
-    let mut bucketarr: Vec<Vec<u16>> = vec![vec![]; arrlen];
+    let buckets= randint(&(3 as u16), &(10 as u16)).unwrap() as usize;
+    let mut bucketarr: Vec<Vec<u16>> = vec![vec![]; buckets];
 
     let arrmax = *arr.iter().max().unwrap() as usize;
     let arrmin = *arr.iter().min().unwrap() as usize;
@@ -320,7 +324,7 @@ fn bucket_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
 
     for i in 0..arrlen {
         let num = arr[i];
-        let bi = ((num as usize - arrmin) * arrlen) / bidenom;
+        let bi = ((num as usize - arrmin) * buckets) / bidenom;
         bucketarr[bi].push(num);
 
         let mut displayarr: Vec<u16> = flatten!(bucketarr);
@@ -329,9 +333,17 @@ fn bucket_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
         SortState::emit_idx(i, &displayarr, &mut states);
         SortState::emit_idx(bi, &displayarr, &mut states);
     }
-    for i in 0..arrlen {
-        insert_sort(&mut bucketarr[i]);
-        SortState::emit_idx(i,&flatten!(bucketarr), &mut states);
+    *arr = flatten!(bucketarr);
+    let mut bst = 0;
+    for i in 0..buckets {
+        let blen = bucketarr[i].len();
+        states.extend(insert_sort(
+            arr,
+            bst,
+            bst+blen,
+        ));
+        bst += blen;
+        SortState::emit_idx(i * buckets, arr, &mut states);
     }
     states
 }
@@ -409,7 +421,7 @@ pub trait EmitSortStates {
 impl EmitSortStates for SortAlgoType {
     fn emit(&self, arr: &mut Vec<u16>) -> Vec<SortState> {
         match self {
-            SortAlgoType::Insert => insert_sort(arr),
+            SortAlgoType::Insert => insert_sort(arr, 0, arr.len()),
             SortAlgoType::Merge => merge_sort(arr),
             SortAlgoType::Bubble => bubble_sort(arr),
             SortAlgoType::Selection => selection_sort(arr),
@@ -420,7 +432,7 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Cocktail => cocktail_sort(arr),
             SortAlgoType::Count => count_sort(arr),
             SortAlgoType::Shell => shell_sort(arr),
-            SortAlgoType::Bucket => bucket_sort(arr)
+            SortAlgoType::Bucket => bucket_sort(arr),
         }
     }
 }
