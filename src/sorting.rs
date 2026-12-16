@@ -2,6 +2,13 @@ use std::{cmp::min, thread::sleep, time::Duration};
 
 use crate::random::rand_choice;
 
+
+macro_rules! flatten {
+    ($vec: ident) => {
+        $vec.iter().flatten().map(|x| *x).collect()
+    };
+}
+
 #[derive(Debug)]
 pub struct SortState {
     pub curindex: Option<usize>,
@@ -163,10 +170,9 @@ fn merge_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
             }
             let merged = merge(&divided[i], &divided[i + 1], &mut states);
             temp.push(merged);
-            let mut curvec: Vec<u16> = temp.iter().flatten().map(|x| *x).collect();
-            let flat_divided = divided.iter().flatten().map(|x| *x).collect::<Vec<u16>>();
-            let remaining = flat_divided[curvec.len()..].to_vec();
-            curvec.extend(remaining);
+            let mut curvec: Vec<u16> = flatten!(temp);
+            let flat_divided: Vec<u16> = flatten!(divided);
+            curvec.extend_from_slice(&flat_divided[curvec.len()..]);
 
             let step = usize::pow(2, j as u32);
             for ii in 0..step {
@@ -302,6 +308,34 @@ fn radix_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     todo!()
 }
 
+fn bucket_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let arrlen = arr.len();
+    let mut bucketarr: Vec<Vec<u16>> = vec![vec![]; arrlen];
+
+    let arrmax = *arr.iter().max().unwrap() as usize;
+    let arrmin = *arr.iter().min().unwrap() as usize;
+
+    let bidenom = arrmax - arrmin + 1;
+
+    for i in 0..arrlen {
+        let num = arr[i];
+        let bi = ((num as usize - arrmin) * arrlen) / bidenom;
+        bucketarr[bi].push(num);
+
+        let mut displayarr: Vec<u16> = flatten!(bucketarr);
+        displayarr.extend_from_slice(&arr[i..arrlen]);
+
+        SortState::emit_idx(i, &displayarr, &mut states);
+        SortState::emit_idx(bi, &displayarr, &mut states);
+    }
+    for i in 0..arrlen {
+        insert_sort(&mut bucketarr[i]);
+        SortState::emit_idx(i,&flatten!(bucketarr), &mut states);
+    }
+    states
+}
+
 fn shell_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let arrlen = arr.len();
@@ -326,7 +360,6 @@ fn shell_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
         }
         gap /= 2;
     }
-
     states
 }
 
@@ -336,6 +369,7 @@ sort_enum!(
         Shell,
         Selection,
         Bubble,
+        Bucket,
         Merge,
         Quick,
         Count,
@@ -361,6 +395,7 @@ impl SortAlgoType {
             "count" => Some(SortAlgoType::Count),
             "cocktail" => Some(SortAlgoType::Cocktail),
             "cocktailshaker" => Some(SortAlgoType::Cocktail),
+            "bucket" => Some(SortAlgoType::Bucket),
             "random" => Some(rand_choice(SortAlgoType::all()).unwrap()),
             _ => Some(rand_choice(SortAlgoType::all()).unwrap()),
         }
@@ -385,6 +420,7 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Cocktail => cocktail_sort(arr),
             SortAlgoType::Count => count_sort(arr),
             SortAlgoType::Shell => shell_sort(arr),
+            SortAlgoType::Bucket => bucket_sort(arr)
         }
     }
 }
