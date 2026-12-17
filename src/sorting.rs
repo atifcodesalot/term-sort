@@ -454,7 +454,7 @@ sort_enum!(
         Stalin,
         Comb,
         // Radix,
-        // Cycle,
+        Cycle,
     }
 );
 
@@ -505,7 +505,7 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Stalin => stalin_sort(arr),
             SortAlgoType::Comb => comb_sort(arr),
             SortAlgoType::Cycle => cycle_sort(arr),
-            SortAlgoType::Radix => todo!(),
+            // SortAlgoType::Radix => todo!(),
         }
     }
 }
