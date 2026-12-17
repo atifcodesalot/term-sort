@@ -386,7 +386,6 @@ fn shell_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
 fn comb_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let arrlen = arr.len();
-    let arrlen = arr.len();
     let mut gap = arrlen / 2;
     while gap != 1 {
         let mut i = 0;
@@ -404,6 +403,37 @@ fn comb_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     }
     states.extend(bubble_sort(arr));
     
+    states
+}
+
+fn cycle_swap(arr: &mut Vec<u16>, states: &mut Vec<SortState>,  arrlen: usize, elem: u16, elemidx: usize) -> bool {
+    let mut spos = 0;
+    for j in 0..arrlen {
+        if elem > arr[j] {
+            spos += 1;
+        }
+        SortState::emit_idx(j, &arr.clone(), states);
+    }
+    if elemidx != spos {
+        arr.swap(elemidx, spos);
+        SortState::emit_idx(elemidx, &arr.clone(), states);
+        SortState::emit_idx(spos, &arr.clone(), states);
+        cycle_swap(arr, states, arrlen, arr[elemidx], elemidx)
+    }
+    else {
+        false
+    }
+}
+
+fn cycle_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let arrlen = arr.len();
+    let mut i = 0;
+    while i != arrlen {
+        SortState::emit_idx(i, &arr.clone(), &mut states);
+        cycle_swap(arr, &mut states, arrlen, arr[i], i);
+        i += 1
+    }
     states
 }
 
@@ -442,6 +472,7 @@ impl SortAlgoType {
             "quick" => Some(SortAlgoType::Quick),
             "count" => Some(SortAlgoType::Count),
             "comb" => Some(SortAlgoType::Comb),
+            "cycle" => Some(SortAlgoType::Cycle),
             "cocktail" => Some(SortAlgoType::Cocktail),
             "cocktailshaker" => Some(SortAlgoType::Cocktail),
             "bucket" => Some(SortAlgoType::Bucket),
@@ -473,8 +504,8 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Bucket => bucket_sort(arr),
             SortAlgoType::Stalin => stalin_sort(arr),
             SortAlgoType::Comb => comb_sort(arr),
-            // SortAlgoType::Cycle => todo!(),
-            // SortAlgoType::Radix => todo!(),
+            SortAlgoType::Cycle => cycle_sort(arr),
+            SortAlgoType::Radix => todo!(),
         }
     }
 }
