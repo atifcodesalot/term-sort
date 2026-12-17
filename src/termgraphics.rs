@@ -61,16 +61,19 @@ impl SortRenderer {
         bottom: &[u16; 2],
         height: u16,
         master_height: &u16,
+        clear: bool,
     ) -> io::Result<()> {
         let square = &String::from("*");
         self.mov_cursor(bottom);
 
         let [x, y] = *bottom;
 
-        for i in 0..*master_height {
-            self.mov_cursor(&[x, y - i]);
-            // clear the column
-            self.draw(&String::from("  "))?;
+        if clear {
+            for i in 0..*master_height {
+                self.mov_cursor(&[x, y - i]);
+                // clear the column
+                self.draw(&String::from("  "))?;
+            }
         }
 
         for i in 0..height {
@@ -144,6 +147,11 @@ impl SortRenderer {
                 None => &(0 as u16),
             };
 
+            let prevred = match prev {
+                Some(prevst) => prevst.curindex,
+                None => None,
+            };
+
             let pos: [u16; 2] = [i as u16 * 2, master_h];
             let red: bool = redidx == i;
             if red {
@@ -152,8 +160,16 @@ impl SortRenderer {
                 self.set_fg(Color::DarkGreen);
             }
 
-            if *prevh != 0 || red || *prevh != *curh {
-                self.draw_column(&pos, *curh, &master_h)?;
+            if *prevh == 0 || red || *prevh != *curh {
+                self.draw_column(&pos, *curh, &master_h, true)?;
+            } else {
+                if let Some(prev_redidx) = prevred {
+                    // if the column was red,
+                    if prev_redidx == i {
+                        // redraw but don't clear
+                        self.draw_column(&pos, *curh, &master_h, false)?;
+                    }
+                }
             }
         }
         Ok(())
