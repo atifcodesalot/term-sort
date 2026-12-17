@@ -13,7 +13,7 @@ No releases yet, so you need to build from source:
 ```
 git clone https://github.com/atifcodesalot/term-sort
 cd term-sort
-cargo run
+cargo run --release
 ```
 
 If you don't have cargo (package and build manager for Rust) installed,
