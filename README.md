@@ -4,23 +4,38 @@
 
 Disclaimer: No generative AI or agentic code was used in this project.
 
-Term-sort is a sorting visualizer in the terminal, written in Rust.
+Term-sort is a simple sorting visualizer for your terminal, written in Rust.
 
 ## How to use
 
+No releases yet, so you need to build from source:
 
 ```
 git clone https://github.com/atifcodesalot/term-sort
+cd term-sort
 cargo run
 ```
 
-#### Insert Sort
+If you don't have cargo (package and build manager for Rust) installed,
+
+for the windows installation refer here: https://rust-lang.org/tools/install/
+
+Basically install rustup-init.exe from: https://win.rustup.rs/ and run it.
+
+if you are on linux or macOS, just:
+
+```
+curl https://sh.rustup.rs -sSf | sh
+```
+
+## Some example usage
+#### cargo run insert
 <img width="448" height="516" alt="insert" src="https://github.com/user-attachments/assets/5b1c824c-aad3-4893-ab2a-7a18b9f817fb" />
 
-#### Merge Sort
+#### cargo run merge
 <img width="960" height="516" alt="merge" src="https://github.com/user-attachments/assets/3fb07703-9bb5-48ff-9d9b-88d57b6ee62f" />
 
-#### Quick Sort
+#### cargo run quick
 <img width="448" height="516" alt="quick" src="https://github.com/user-attachments/assets/48ab010a-a039-4bee-9b29-5a509a0c4974" />
 
 
