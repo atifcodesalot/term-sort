@@ -30,7 +30,7 @@ fn try_visualize_sort(sort_name: &String, delay: Duration) -> io::Result<()> {
 #[allow(unused_mut)]
 fn main() -> io::Result<()> {
     let args: Vec<String> = env::args().collect();
-    let mut delay = Duration::from_millis(20);
+    let mut delay = Duration::from_millis(15);
     match args.get(1) {
         Some(sort_name) => {
             match args.get(2) {
