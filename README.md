@@ -39,7 +39,7 @@ curl https://sh.rustup.rs -sSf | sh
 <img width="448" height="516" alt="quick" src="https://github.com/user-attachments/assets/48ab010a-a039-4bee-9b29-5a509a0c4974" />
 
 #### cargo run stooge
-<img width="880" height="1080" alt="stooge" src="https://github.com/user-attachments/assets/55856b72-30b6-4bf3-bb67-129318a32788" />
+<img width="448" height="516" alt="stooge" src="https://github.com/user-attachments/assets/55856b72-30b6-4bf3-bb67-129318a32788" />
 
 
 
