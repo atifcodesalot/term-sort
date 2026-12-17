@@ -2,6 +2,9 @@
 
 # term-sort
 
+<img width="752" height="504" alt="stooge-collage" src="https://github.com/user-attachments/assets/3991a8b3-1984-490c-88b3-83d7cdd5f686" />
+
+
 Disclaimer: No generative AI or agentic code was used in this project.
 
 Term-sort is a simple sorting visualizer for your terminal, written in Rust.
