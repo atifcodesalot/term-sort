@@ -20,7 +20,7 @@ If you don't have cargo (package and build manager for Rust) installed,
 
 for the windows installation refer here: https://rust-lang.org/tools/install/
 
-Basically install rustup-init.exe from: https://win.rustup.rs/ and run it.
+Basically install `rustup-init.exe` from: https://win.rustup.rs/ and run it.
 
 if you are on linux or macOS, just:
 
@@ -37,6 +37,10 @@ curl https://sh.rustup.rs -sSf | sh
 
 #### cargo run quick
 <img width="448" height="516" alt="quick" src="https://github.com/user-attachments/assets/48ab010a-a039-4bee-9b29-5a509a0c4974" />
+
+#### cargo run stooge
+<img width="880" height="1080" alt="stooge" src="https://github.com/user-attachments/assets/55856b72-30b6-4bf3-bb67-129318a32788" />
+
 
 
 
