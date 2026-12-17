@@ -3,18 +3,18 @@ use crossterm::{
     event::DisableMouseCapture,
     execute, queue,
     style::{Color, Print, ResetColor, SetBackgroundColor, SetForegroundColor},
-    terminal::{size, Clear, ClearType, LeaveAlternateScreen},
+    terminal::{Clear, ClearType, LeaveAlternateScreen, size},
 };
 
 use std::{
-    io::{self, stdout, BufWriter, Write},
+    io::{self, BufWriter, Write, stdout},
     thread::sleep,
     time::Duration,
 };
 
-use crate::{random::get_shuffled, sorting::SortAlgoType::Stalin};
 use crate::sorting::SortAlgoType;
 use crate::sorting::{EmitSortStates, SortState};
+use crate::{random::get_shuffled, sorting::SortAlgoType::Stalin};
 
 pub struct SortRenderer {
     outbuff: BufWriter<io::Stdout>,
@@ -96,13 +96,22 @@ impl SortRenderer {
             Err(e) => panic!(),
         }
         let states = sort.emit(arr);
-        for state in states {
+        // draw the first state
+        self.draw_sortstate(&states[0], None)?;
+        for i in 1..states.len() {
             if matches!(sort, Stalin) {
                 self.clear()?;
                 self.mov_cursor(&[0, h]);
                 self.draw(&String::from("StalinSort"))?;
             }
-            self.draw_sortstate(&state)?;
+            let prev = &states[i - 1];
+            let cur = &states[i];
+            if cur.curvec.len() != prev.curvec.len() {
+                self.draw_sortstate(cur, None)?;
+            } else {
+                self.draw_sortstate(cur, Some(prev))?;
+            }
+
             self.outbuff.flush()?;
             sleep(dur);
         }
@@ -112,7 +121,11 @@ impl SortRenderer {
         Ok(())
     }
 
-    pub fn draw_sortstate(&mut self, state: &SortState) -> io::Result<()> {
+    pub fn draw_sortstate(
+        &mut self,
+        state: &SortState,
+        prev: Option<&SortState>,
+    ) -> io::Result<()> {
         let veclen = state.curvec.len();
         let redidx;
         let master_h = state.curvec.iter().max().unwrap() + 1;
@@ -125,15 +138,23 @@ impl SortRenderer {
             }
         }
         for i in 0..veclen {
-            let h = state.curvec.get(i).unwrap();
+            let curh = state.curvec.get(i).unwrap();
+            let prevh = match prev {
+                Some(prevst) => prevst.curvec.get(i).unwrap(),
+                None => &(0 as u16),
+            };
+
             let pos: [u16; 2] = [i as u16 * 2, master_h];
-            if redidx == i {
+            let red: bool = redidx == i;
+            if red {
                 self.set_fg(Color::Red);
             } else {
                 self.set_fg(Color::DarkGreen);
             }
 
-            self.draw_column(&pos, *h, &master_h)?;
+            if *prevh != 0 || red || *prevh != *curh {
+                self.draw_column(&pos, *curh, &master_h)?;
+            }
         }
         Ok(())
     }
