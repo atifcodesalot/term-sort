@@ -15,7 +15,7 @@ cargo run
 ```
 
 #### Insert Sort
-<img width="896" height="1032" alt="insert" src="https://github.com/user-attachments/assets/5b1c824c-aad3-4893-ab2a-7a18b9f817fb" />
+<img width="448" height="516" alt="insert" src="https://github.com/user-attachments/assets/5b1c824c-aad3-4893-ab2a-7a18b9f817fb" />
 
 
 
