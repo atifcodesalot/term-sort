@@ -1,4 +1,3 @@
-
 use crate::random::{rand_choice, randint};
 
 macro_rules! flatten {
@@ -383,6 +382,13 @@ fn shell_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     states
 }
 
+
+fn comb_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
+    let mut states = vec![];
+    let arrlen = arr.len();
+    states
+}
+
 sort_enum!(
     pub enum SortAlgoType {
         Insert,
@@ -393,11 +399,14 @@ sort_enum!(
         Merge,
         Quick,
         Count,
+        Radix,
         Gnome,
         Exchange,
         Stooge,
         Cocktail,
         Stalin,
+        Comb,
+        Cycle,
     }
 );
 
@@ -414,6 +423,7 @@ impl SortAlgoType {
             "stooge" => Some(SortAlgoType::Stooge),
             "quick" => Some(SortAlgoType::Quick),
             "count" => Some(SortAlgoType::Count),
+
             "cocktail" => Some(SortAlgoType::Cocktail),
             "cocktailshaker" => Some(SortAlgoType::Cocktail),
             "bucket" => Some(SortAlgoType::Bucket),
@@ -444,6 +454,9 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Shell => shell_sort(arr),
             SortAlgoType::Bucket => bucket_sort(arr),
             SortAlgoType::Stalin => stalin_sort(arr),
+            SortAlgoType::Comb => todo!(),
+            SortAlgoType::Cycle => todo!(),
+            SortAlgoType::Radix => todo!(),
         }
     }
 }
