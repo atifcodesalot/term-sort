@@ -386,6 +386,24 @@ fn shell_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
 fn comb_sort(arr: &mut Vec<u16>) -> Vec<SortState> {
     let mut states = vec![];
     let arrlen = arr.len();
+    let arrlen = arr.len();
+    let mut gap = arrlen / 2;
+    while gap != 1 {
+        let mut i = 0;
+        while i + gap != arrlen {
+            if arr[i] > arr[i + gap] {
+                arr.swap(i, i+gap);
+                SortState::emit_idx(i, arr, &mut states);
+                SortState::emit_idx(i + gap, arr, &mut states);
+            }
+            SortState::emit_idx(i, arr, &mut states);
+            SortState::emit_idx(i + gap, arr, &mut states);
+            i += 1;
+        }
+        gap /= 2;
+    }
+    states.extend(bubble_sort(arr));
+    
     states
 }
 
@@ -423,7 +441,7 @@ impl SortAlgoType {
             "stooge" => Some(SortAlgoType::Stooge),
             "quick" => Some(SortAlgoType::Quick),
             "count" => Some(SortAlgoType::Count),
-
+            "comb" => Some(SortAlgoType::Comb),
             "cocktail" => Some(SortAlgoType::Cocktail),
             "cocktailshaker" => Some(SortAlgoType::Cocktail),
             "bucket" => Some(SortAlgoType::Bucket),
@@ -454,7 +472,7 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Shell => shell_sort(arr),
             SortAlgoType::Bucket => bucket_sort(arr),
             SortAlgoType::Stalin => stalin_sort(arr),
-            SortAlgoType::Comb => todo!(),
+            SortAlgoType::Comb => comb_sort(arr),
             SortAlgoType::Cycle => todo!(),
             SortAlgoType::Radix => todo!(),
         }
