@@ -417,14 +417,14 @@ sort_enum!(
         Merge,
         Quick,
         Count,
-        Radix,
         Gnome,
         Exchange,
         Stooge,
         Cocktail,
         Stalin,
         Comb,
-        Cycle,
+        // Radix,
+        // Cycle,
     }
 );
 
@@ -473,8 +473,8 @@ impl EmitSortStates for SortAlgoType {
             SortAlgoType::Bucket => bucket_sort(arr),
             SortAlgoType::Stalin => stalin_sort(arr),
             SortAlgoType::Comb => comb_sort(arr),
-            SortAlgoType::Cycle => todo!(),
-            SortAlgoType::Radix => todo!(),
+            // SortAlgoType::Cycle => todo!(),
+            // SortAlgoType::Radix => todo!(),
         }
     }
 }
